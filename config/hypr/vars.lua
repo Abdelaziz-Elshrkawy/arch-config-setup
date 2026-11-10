@@ -1,4 +1,4 @@
 mainMod = "SUPER"
 terminal = "kitty"
 fileManager = "nautilus"
-menu = "hyprluncher"
+menu = "hyprlauncher"
