@@ -1,0 +1,188 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "spacing": 4,
+  "margin-top": 2,
+  "margin-left": 4,
+  "margin-right": 4,
+  "modules-left": [
+    "custom/launcher",
+    "group/system",
+    "hyprland/workspaces",
+  ],
+  "modules-center": [
+    "custom/weather",
+    "clock",
+    "custom/prayer"
+  ],
+  "modules-right": [
+    "custom/tools",
+    "custom/theme",
+    "network",
+    "backlight",
+    "pulseaudio",
+    "pulseaudio#microphone",
+    "battery",
+    "tray",
+    "custom/caffeine",
+    "custom/notification",
+    "custom/power"
+  ],
+
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip": "App launcher",
+    "on-click": "wofi --show drun",
+  },
+  "custom/tools": {
+    "format": "󰀻",
+    "tooltip": "Tools menu",
+    "on-click": "wofi --show run",
+  },
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "󰣆",
+    "workspace-taskbar": {
+      "enable": true,
+      "update-active-window": true,
+      "format": "{icon}",
+      "icon-size": 14,
+      "icon-theme": "Papirus"
+    },
+    "on-click": "activate",
+    "on-scroll-up": "/home/abdelaziz/.local/bin/workspace-scroll next",
+    "on-scroll-down": "/home/abdelaziz/.local/bin/workspace-scroll prev",
+    "all-outputs": true,
+    "active-only": false,
+    "sort-by-number": true,
+  },
+  "hyprland/window": {
+    "format": "  {title}",
+    "max-length": 40,
+    "separate-outputs": true,
+  },
+  "clock": {
+    "interval": 1,
+    "format": "󰥔  {:%I:%M:%S %p  ·  %a %d %b}",
+    "format-alt": "󰃭  {:%A %d %B %Y  %I:%M:%S %p}",
+    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+  },
+  "custom/weather": {
+    "exec": "curl -s 'wttr.in/?format=1' | tr -d '\\n'",
+    "interval": 1800,
+    "format": "{}",
+    "tooltip": true,
+  },
+  "custom/prayer": {
+    "exec": "/home/abdelaziz/.local/bin/prayer-waybar",
+    "interval": 60,
+    "return-type": "json",
+    "on-click": "notify-send -a go-pray -t 15000 'Prayer times' \"$(go-pray calendar --format json | jq -r '.prayers[] | \"\\(.name): \\(.time[0:5])\"')\"",
+  },
+  "cpu": {
+    "format": "󰻠 {usage}%",
+    "interval": 5,
+    "tooltip": true,
+  },
+  "memory": {
+    "format": "󰍛 {percentage}%",
+    "interval": 5,
+  },
+  "custom/memory": {
+    "exec": "waybar-memory",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}"
+},
+  "group/system": {
+    "orientation": "horizontal",
+    "modules": [
+      "cpu",
+      "custom/memory",
+      "temperature"
+    ],
+  },
+  "temperature": {
+    "thermal-zone": 9,
+    "format": "  󰔏 {temperatureC}°C",
+    "interval": 5,
+    "critical-threshold": 80,
+    "format-critical": "  󰸁 {temperatureC}°C",
+    "tooltip": true,
+  },
+  "network": {
+    "format-wifi": "󰤨 {essid}",
+    "format-ethernet": "󰈀 {ifname}",
+    "format-disconnected": "󰤭 off",
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "kitty --execute nmtui",
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 muted",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"],
+    },
+    "on-click": "pavucontrol",
+  },
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": "󰍬 {volume}%",
+    "format-source-muted": "󰍭 muted",
+    "on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
+    "on-click-right": "pavucontrol",
+  },
+  "backlight": {
+    "format": "󰃠 {percent}%",
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-",
+    "on-click": "brightnessctl set 50%",
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-full": "󰁹 full",
+    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "states": {
+      "warning": 30,
+      "critical": 15,
+    },
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8,
+  },
+  "custom/caffeine": {
+    "exec": "caffeine",
+    "on-click": "caffeine toggle",
+    "interval": 2,
+    "return-type": "json",
+  },
+  "custom/notification": {
+    "escape": true,
+    "exec": "swaync-client -swb",
+    "exec-if": "which swaync-client",
+    "format": "{icon}",
+    "format-icons": {
+      "none": "󰅺",
+      "notification": "󰡟",
+    },
+    "on-click": "sleep 0.1 && swaync-client -t -sw",
+    "return-type": "json",
+    "tooltip": false,
+  },
+  "custom/theme": {
+    "exec": "theme-toggle",
+    "on-click": "theme-toggle toggle",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}",
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": false,
+    "on-click": "wlogout -p layer-shell &",
+  }
+}
