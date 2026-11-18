@@ -1,0 +1,13 @@
+#!/bin/bash
+DIR="$1"
+mapfile -t WS < <(hyprctl workspaces -j | jq -r '.[].id' | sort -n)
+[ ${#WS[@]} -eq 0 ] && exit 0
+CUR=$(hyprctl activeworkspace -j | jq -r '.id')
+idx=0
+for i in "${!WS[@]}"; do if [ "${WS[$i]}" = "$CUR" ]; then idx=$i; break; fi; done
+if [ "$DIR" = "next" ]; then
+  nidx=$(( (idx + 1) % ${#WS[@]} ))
+else
+  nidx=$(( (idx - 1 + ${#WS[@]}) % ${#WS[@]} ))
+fi
+hyprctl dispatch workspace "${WS[$nidx]}" >/dev/null

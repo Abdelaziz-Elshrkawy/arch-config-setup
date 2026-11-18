@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Waybar module: next prayer, its time, and minutes remaining.
+set -uo pipefail
+
+next=$(go-pray next --format json 2>/dev/null) || { printf '{"text":"󰥛 n/a"}\n'; exit 0; }
+name=$(jq -r '.name' <<<"$next")
+time=$(jq -r '.time[0:5]' <<<"$next")
+rem=$(jq -r '.remaining' <<<"$next")
+
+if [[ $rem =~ ^([0-9]+)h([0-9]+)m([0-9]+)s$ ]]; then
+  secs=$((10#${BASH_REMATCH[1]} * 3600 + 10#${BASH_REMATCH[2]} * 60 + 10#${BASH_REMATCH[3]}))
+elif [[ $rem =~ ^([0-9]+)m([0-9]+)s$ ]]; then
+  secs=$((10#${BASH_REMATCH[1]} * 60 + 10#${BASH_REMATCH[2]}))
+else
+  secs=0
+fi
+mins=$(((secs + 59) / 60))
+
+tooltip="$name at $time — ${mins}m left
+$(go-pray calendar --format json 2>/dev/null | jq -r '.prayers[] | "\(.name)\t\(.time[0:5])"')"
+
+jq -cn --arg text "󱠧 $name $time · ${mins}m" --arg tip "$tooltip" '{text: $text, tooltip: $tip}'

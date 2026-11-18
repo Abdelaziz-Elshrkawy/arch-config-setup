@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Pre-prayer warning and iqamah reminders. go-pray's own daemon already
+# notifies (and plays adhan) at the prayer time itself.
+set -uo pipefail
+
+WARN_MIN=${WARN_MIN:-10}    # minutes before adhan to warn
+IQAMAH_MIN=${IQAMAH_MIN:-15} # minutes after adhan that iqamah happens
+
+last=""
+
+fire() { # fire <key> <summary> <body>
+  [ "$1" = "$last" ] && return
+  last="$1"
+  notify-send -a go-pray -i clock-applet-symbolic "$2" "$3"
+}
+
+while :; do
+  now=$(date +%s)
+  cal=$(go-pray calendar --format json 2>/dev/null)
+  if [ -n "$cal" ]; then
+    while read -r name t; do
+      [ "$name" = "Sunrise" ] && continue
+      adhan=$(date -d "$t" +%s 2>/dev/null) || continue
+      warn=$((adhan - WARN_MIN * 60))
+      iqamah=$((adhan + IQAMAH_MIN * 60))
+      if ((now >= warn && now < warn + 60)); then
+        fire "warn-$name-$t" "⏳ $name in $WARN_MIN minutes" "$name at $t"
+      fi
+      if ((now >= iqamah && now < iqamah + 60)); then
+        fire "iq-$name-$t" "🕌 $name iqamah" "Iqamah for $name now"
+      fi
+    done < <(jq -r '.prayers[] | "\(.name) \(.time[0:5])"' <<<"$cal")
+  fi
+  sleep $((60 - now % 60))
+done

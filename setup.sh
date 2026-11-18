@@ -228,6 +228,7 @@ enable_services() {
     sudo systemctl enable --now NetworkManager 2>/dev/null || true
     sudo systemctl enable --now bluetooth 2>/dev/null || true
     sudo systemctl enable --now sddm 2>/dev/null || true
+    sudo systemctl enable --now swayosd-libinput-backend 2>/dev/null || true
 
     ok "Services enabled"
 }

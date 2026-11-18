@@ -102,19 +102,19 @@ module {
 }
 
 #pulseaudio.muted {
-  color: #565f89;
+  color: #f7768e;
 }
 
 #backlight {
   color: #e0af68;
 }
 
-#pulseaudio#microphone {
+.modules-right > widget:nth-child(6) > #pulseaudio {
   color: #bb9af7;
 }
 
-#pulseaudio#microphone.source-muted {
-  color: #565f89;
+.modules-right > widget:nth-child(6) > #pulseaudio.source-muted {
+  color: #f7768e;
 }
 
 #network.disconnected {
@@ -184,7 +184,13 @@ tooltip {
 }
 
 @keyframes blink {
-  0% { opacity: 1; }
-  50% { opacity: 0.4; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
 }

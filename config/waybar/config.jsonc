@@ -6,16 +6,8 @@
   "margin-top": 2,
   "margin-left": 4,
   "margin-right": 4,
-  "modules-left": [
-    "custom/launcher",
-    "group/system",
-    "hyprland/workspaces",
-  ],
-  "modules-center": [
-    "custom/weather",
-    "clock",
-    "custom/prayer"
-  ],
+  "modules-left": ["custom/launcher", "group/system", "hyprland/workspaces"],
+  "modules-center": ["custom/weather", "clock", "custom/prayer"],
   "modules-right": [
     "custom/tools",
     "custom/theme",
@@ -27,7 +19,7 @@
     "tray",
     "custom/caffeine",
     "custom/notification",
-    "custom/power"
+    "custom/power",
   ],
 
   "custom/launcher": {
@@ -49,7 +41,7 @@
       "update-active-window": true,
       "format": "{icon}",
       "icon-size": 14,
-      "icon-theme": "Papirus"
+      "icon-theme": "Papirus",
     },
     "on-click": "activate",
     "on-scroll-up": "/home/abdelaziz/.local/bin/workspace-scroll next",
@@ -94,15 +86,11 @@
     "exec": "waybar-memory",
     "interval": 5,
     "return-type": "json",
-    "format": "{}"
-},
+    "format": "{}",
+  },
   "group/system": {
     "orientation": "horizontal",
-    "modules": [
-      "cpu",
-      "custom/memory",
-      "temperature"
-    ],
+    "modules": ["cpu", "custom/memory", "temperature"],
   },
   "temperature": {
     "thermal-zone": 9,
@@ -121,34 +109,46 @@
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
+    "format-muted": "󰝟 {volume}%",
     "format-icons": {
       "default": ["󰕿", "󰖀", "󰕾"],
     },
-    "on-click": "pavucontrol",
+    "target": "sink",
+    "scroll-step": 5.0,
+    "on-click": "swayosd-client --output-volume mute-toggle",
+    "on-click-right": "pavucontrol",
+    "on-scroll-up": "swayosd-client --output-volume raise",
+    "on-scroll-down": "swayosd-client --output-volume lower",
   },
   "pulseaudio#microphone": {
     "format": "{format_source}",
     "format-source": "󰍬 {volume}%",
-    "format-source-muted": "󰍭 muted",
-    "on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
+    "format-source-muted": "󰍭 {volume}%",
+    "target": "source",
+    "scroll-step": 5.0,
+    "on-click": "swayosd-client --input-volume mute-toggle",
     "on-click-right": "pavucontrol",
+    "on-scroll-up": "swayosd-client --input-volume raise",
+    "on-scroll-down": "swayosd-client --input-volume lower",
   },
   "backlight": {
-    "format": "󰃠 {percent}%",
-    "on-scroll-up": "brightnessctl set +5%",
-    "on-scroll-down": "brightnessctl set 5%-",
-    "on-click": "brightnessctl set 50%",
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "scroll-step": 5.0,
+    "on-click": "swayosd-client --brightness 50",
+    "on-scroll-up": "swayosd-client --brightness raise",
+    "on-scroll-down": "swayosd-client --brightness lower",
   },
   "battery": {
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
     "format-full": "󰁹 full",
-    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
     "states": {
       "warning": 30,
       "critical": 15,
     },
+    "on-click": "/home/abdelaziz/scripts/power.sh",
   },
   "tray": {
     "icon-size": 16,
@@ -184,5 +184,5 @@
     "format": "⏻",
     "tooltip": false,
     "on-click": "wlogout -p layer-shell &",
-  }
+  },
 }
