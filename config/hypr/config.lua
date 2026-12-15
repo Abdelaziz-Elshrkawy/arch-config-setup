@@ -61,7 +61,7 @@ hl.config({
 		kb_layout = "us,eg",
 		kb_options = "grp:win_space_toggle",
 		follow_mouse = 1,
-		sensitivity = 0.8,
+		sensitivity = 0.4,
 		touchpad = {
 			natural_scroll = true,
 		},

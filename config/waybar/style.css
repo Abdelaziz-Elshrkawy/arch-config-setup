@@ -84,6 +84,10 @@ module {
   font-weight: 700;
 }
 
+#cava {
+  color: #aaa;
+}
+
 #custom-prayer {
   color: #9ece6a;
 }
@@ -101,7 +105,7 @@ module {
   animation: blink 0.8s infinite;
 }
 
-#pulseaudio.muted {
+#pulseaudio:not(.microphone).sink-muted {
   color: #f7768e;
 }
 
@@ -109,11 +113,11 @@ module {
   color: #e0af68;
 }
 
-.modules-right > widget:nth-child(6) > #pulseaudio {
+#pulseaudio.microphone {
   color: #bb9af7;
 }
 
-.modules-right > widget:nth-child(6) > #pulseaudio.source-muted {
+#pulseaudio.microphone.source-muted {
   color: #f7768e;
 }
 

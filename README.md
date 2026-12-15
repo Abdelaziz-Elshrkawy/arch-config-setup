@@ -1,7 +1,8 @@
 # arch-config-setup
 
-Arch Linux + Hyprland + KDE setup. `setup.sh` installs packages and copies the
-configs from `config/` into `~/.config`.
+Arch Linux desktop setup for Hyprland and KDE. `setup.sh` installs packages,
+enables services, and copies desktop configs and helper scripts into your
+home directory.
 
 ```
 config/   → copied to ~/.config  (hypr, wofi, waybar, kitty, swayosd)
@@ -9,15 +10,20 @@ bin/      → copied to ~/.local/bin
 scripts/  → copied to ~/scripts
 ```
 
-Run:
+On Arch Linux, run the installer with Bash:
 
-```
-git clone git@github.com:Abdelaziz-Elshrkawy/arch-config-setup.git
+```sh
+git clone https://github.com/Abdelaziz-Elshrkawy/arch-config-setup.git
 cd arch-config-setup
-sh setup.sh
+bash setup.sh
 ```
 
-Existing configs are backed up to `~/.config-backup-<timestamp>` first.
+The installer backs up existing configs to `~/.config-backup-<timestamp>`
+before copying files. Review the NVIDIA packages in `setup.sh` and the monitor
+layout in [`config/hypr/monitors.lua`](config/hypr/monitors.lua) for your hardware.
 
-To update the repo when you change a config on your machine, copy it back:
-`cp ~/.config/hypr/keybinds.lua config/hypr/`
+The desktop configs are documented in [Hyprland](config/hypr/README.md),
+[Kitty](config/kitty/README.md), and [Waybar](config/waybar/README.md).
+
+To sync a local change back to the repo, copy the specific file you changed.
+For example, `cp ~/.config/hypr/keybinds.lua config/hypr/`.

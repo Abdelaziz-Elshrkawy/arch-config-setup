@@ -3,7 +3,7 @@ set -e
 
 # ============================================================
 #  Full Arch + Hyprland + KDE Setup Script
-#  Run: sh setup.sh
+#  Run: bash setup.sh
 #  Configs live in ./config and are copied to ~/.config
 # ============================================================
 

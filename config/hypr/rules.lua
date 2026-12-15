@@ -56,3 +56,9 @@ hl.window_rule({
 	match = { class = "code|com.microsoft.VSCode" },
 	opacity = 0.8,
 })
+
+hl.window_rule({
+	name = "t-3_code",
+	match = { class = "com.t3tools.T3Code" },
+	opacity = 0.9,
+})
