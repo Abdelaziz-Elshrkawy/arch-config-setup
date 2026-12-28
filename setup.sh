@@ -187,7 +187,7 @@ backup_configs() {
 
     for d in "${dirs[@]}"; do
         if [ -d "$config_dir/$d" ]; then
-            cp -r "$config_dir/$d" "$backup_dir/$d" 2>/dev/null || true
+            cp -R "$config_dir/$d" "$backup_dir/$d" 2>/dev/null || true
         fi
     done
 
@@ -209,7 +209,7 @@ copy_configs() {
     fi
 
     # Desktop app configs (hypr, wofi, waybar, kitty, swayosd, ...)
-    cp -r "$SCRIPT_DIR/config/." "$config_dir/"
+    cp -R "$SCRIPT_DIR/config/." "$config_dir/"
 
     # Helper scripts referenced by the Hyprland keybinds
     if [ -d "$SCRIPT_DIR/bin" ]; then
