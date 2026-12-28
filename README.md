@@ -48,7 +48,9 @@ prompt; `--dry-run` only prints the long or destructive commands):
      configuration (timezone + `hwclock`, locale, hostname, root password,
      user creation in the `wheel` group with sudo enabled, NetworkManager
      service) → GRUB install + `grub-mkconfig` (with os-prober enabled when
-     requested) → desktop setup automatically inside the new system. For
+     requested) → desktop setup automatically inside the new system (its
+     first step installs yay via `ensure_yay()` — AUR packages cannot be
+     pacstrapped). For
      that last step the repo is copied to `/home/<user>/arch-config-setup`,
      sudo is primed with the user password you entered — passed over stdin
      only, never written to disk or shown in process arguments — and kept

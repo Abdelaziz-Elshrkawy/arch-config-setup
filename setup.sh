@@ -472,6 +472,10 @@ desktop_ready() {
     return 0
 }
 
+prime_sudo() { # prime the target user's sudo timestamp (password via stdin only)
+    printf '%s\n' "$USERPASS" | arch-chroot "$MOUNT" su - "$TARGET_USER" -c 'sudo -S true' >/dev/null 2>&1
+}
+
 continue_desktop_in_chroot() {
     info "Copying this repo into the new system and continuing with the desktop setup..."
     run_cmd cp -r "$SCRIPT_DIR" "$MOUNT/home/$TARGET_USER/arch-config-setup"
@@ -483,8 +487,7 @@ continue_desktop_in_chroot() {
     fi
     # Prime the sudo timestamp with the password from the prompt (stdin
     # only, never on disk or argv) and refresh it during the long install.
-    printf '%s\n' "$USERPASS" | arch-chroot "$MOUNT" su - "$TARGET_USER" -c 'sudo -S true' >/dev/null 2>&1 \
-        || err "WARN: could not prime sudo; the desktop setup may fail"
+    prime_sudo || err "WARN: could not prime sudo; the desktop setup may fail"
     ( while true; do
         sleep 240
         printf '%s\n' "$USERPASS" | arch-chroot "$MOUNT" su - "$TARGET_USER" -c 'sudo -S true' >/dev/null 2>&1
@@ -633,6 +636,7 @@ install_arch() {
         echo "Bootloader: none (skipped)"
     fi
     printf 'Packages:   %s\n' "${PKGS[*]}"
+    echo "AUR helper: yay (installed by the desktop setup's ensure_yay in the chroot)"
     echo "Then:       desktop setup continues automatically inside the new system."
     IFS= read -r -p "Proceed with installation? [y/N]: " ans || true
     case $ans in
