@@ -1,6 +1,7 @@
 # arch-config-setup
 
-Arch Linux desktop setup for Hyprland and KDE. `setup.sh` installs packages,
+Arch Linux desktop setup for Hyprland and KDE. `setup.sh` installs packages
+(including the JetBrains Mono Nerd Font and Oreo cursors the configs use),
 enables services, and copies desktop configs and helper scripts into your
 home directory.
 

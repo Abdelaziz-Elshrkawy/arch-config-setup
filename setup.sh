@@ -83,7 +83,8 @@ install_packages() {
 
     # ── Bar / Launcher / OSD ────────────────────────────────
     sudo pacman -S --needed --noconfirm \
-        wofi swaync swayosd nwg-look waypaper
+        wofi swaync swayosd nwg-look waypaper \
+        cava jq
 
     # ── Terminal / Shell ────────────────────────────────────
     sudo pacman -S --needed --noconfirm \
@@ -117,7 +118,8 @@ install_packages() {
 
     # ── Fonts ───────────────────────────────────────────────
     sudo pacman -S --needed --noconfirm \
-        noto-fonts noto-fonts-emoji ttf-hack ttf-liberation ttf-roboto
+        noto-fonts noto-fonts-emoji ttf-hack ttf-liberation ttf-roboto \
+        ttf-jetbrains-mono-nerd
 
     # ── Archives ────────────────────────────────────────────
     sudo pacman -S --needed --noconfirm \
@@ -157,6 +159,8 @@ install_packages() {
         grub-customizer \
         logo-ls \
         xfce-polkit \
+        go-pray-bin \
+        oreo-cursors-git \
         rar
 
     ok "Packages installed"
@@ -245,7 +249,7 @@ configure_theming() {
 
     # Qt theming env var
     if ! grep -q 'QT_QPA_PLATFORMTHEME' "$HOME/.zshrc" 2>/dev/null; then
-        echo 'export QT_QPA_PLATFORMTHEME=qt6ct' >> "$HOME/.zshrc"
+        echo 'export QT_QPA_PLATFORMTHEME=kde' >> "$HOME/.zshrc"
     fi
 
     ok "Dark mode and Qt theming configured"
