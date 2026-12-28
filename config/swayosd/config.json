@@ -1,8 +1,8 @@
 {
+  "$schema": "/etc/xdg/swaync/configSchema.json",
   "keyboard": {
     "enabled": true,
     "capslock": true,
     "numlock": true
   }
 }
-
