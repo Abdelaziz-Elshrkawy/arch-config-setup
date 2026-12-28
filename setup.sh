@@ -11,11 +11,14 @@ BOLD='\033[1m'
 GREEN='\033[0;32m'
 CYAN='\033[0;36m'
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 RESET='\033[0m'
 
 info()  { echo -e "${CYAN}[*]${RESET} $1"; }
 ok()    { echo -e "${GREEN}[✓]${RESET} $1"; }
 err()   { echo -e "${RED}[✗]${RESET} $1"; }
+warn()  { echo -e "${YELLOW}[!]${RESET} $1"; }
+pac()   { sudo pacman -S --needed --noconfirm "$@"; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backup_dir="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
@@ -34,8 +37,8 @@ ensure_yay() {
 
     # Refresh keyring + mirrors first (fresh install may have stale keys)
     sudo pacman -Syy --noconfirm
-    sudo pacman -S --needed --noconfirm archlinux-keyring
-    sudo pacman -S --needed --noconfirm git base-devel
+    pac archlinux-keyring
+    pac git base-devel
 
     local tmpdir
     tmpdir=$(mktemp -d)
@@ -58,22 +61,22 @@ install_packages() {
     info "Installing packages..."
 
     # ── NVIDIA drivers (open kernel modules) ────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         nvidia-open nvidia-settings nvidia-utils \
         linux-firmware-nvidia egl-wayland libvdpau opencl-nvidia
 
     # ── Base system ─────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         base base-devel linux linux-firmware linux-headers \
         git nano vim nano-syntax-highlighting neovim \
         archlinux-keyring sbctl
 
     # ── Bootloader ──────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         grub efibootmgr os-prober
 
     # ── Hyprland + Wayland ──────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         hyprland hyprlock hypridle hyprpaper hyprpicker \
         hyprcursor hyprgraphics hyprlang hyprutils \
         hyprwayland-scanner hyprlauncher \
@@ -82,68 +85,68 @@ install_packages() {
         grim slurp wl-clipboard cliphist wlogout
 
     # ── Bar / Launcher / OSD ────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         wofi swaync swayosd nwg-look waypaper \
         cava jq
 
     # ── Terminal / Shell ────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         kitty zsh zoxide fzf ripgrep eza bat fastfetch btop chkservice
 
     # ── File managers ───────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         nemo dolphin nautilus ark file-roller
 
     # ── Audio ───────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         pipewire pipewire-pulse wireplumber pipewire-audio \
         pavucontrol alsa-firmware alsa-utils sof-firmware \
         easyeffects playerctl brightnessctl
 
     # ── Bluetooth ───────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         blueman bluez bluez-libs
 
     # ── Networking ──────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         networkmanager network-manager-applet kdeconnect
 
     # ── OCR ─────────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         tesseract tesseract-data-eng tesseract-data-osd
 
     # ── Media ───────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         mpv yt-dlp
 
     # ── Fonts ───────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         noto-fonts noto-fonts-emoji ttf-hack ttf-liberation ttf-roboto \
         ttf-jetbrains-mono-nerd
 
     # ── Archives ────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         unzip unrar p7zip
 
     # ── Build tools ─────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         cmake pkgconf polkit-gnome polkit-kde-agent
 
     # ── Qt / KDE theming ────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         qt5-base qt5-svg qt5ct qt5-declarative \
         qt5-graphicaleffects qt5-quickcontrols qt5-quickcontrols2 \
         qt6-base qt6-svg qt6ct qt6-declarative qt6-wayland \
         kvantum papirus-icon-theme gtk3 gtk4
 
     # ── Plasma / KDE ────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         sddm sddm-kcm plasma-desktop plasma-workspace kwin \
         kscreenlocker kdeplasma-addons plasma5-integration \
-        konsole kate dolphin systemsettings kde-cli-tools
+        konsole kate systemsettings kde-cli-tools
 
     # ── Misc ────────────────────────────────────────────────
-    sudo pacman -S --needed --noconfirm \
+    pac \
         ntfs-3g dpkg reflector wev socat htmlq
 
     # ── AUR packages (via yay) ──────────────────────────────
@@ -379,7 +382,7 @@ check_mount_and_boot() {
     if mountpoint -q "$MOUNT"; then
         ok "Mount OK: $MOUNT"
     elif [ "$DRY_RUN" = 1 ]; then
-        err "WARN: $MOUNT is not a mountpoint (dry-run, continuing)"
+        warn "$MOUNT is not a mountpoint (dry-run, continuing)"
     else
         err "$MOUNT is not a mounted filesystem. Mount your formatted root partition there first."
         exit 1
@@ -388,7 +391,7 @@ check_mount_and_boot() {
     info "Free space on $MOUNT: ${avail:-unknown}G (need at least 40G)"
     if [ -z "$avail" ] || [ "$avail" -lt 40 ]; then
         if [ "$DRY_RUN" = 1 ]; then
-            err "WARN: free-space check failed or under 40G (dry-run, continuing)"
+            warn "free-space check failed or under 40G (dry-run, continuing)"
         else
             err "Not enough free space on $MOUNT (need at least 40G)."
             exit 1
@@ -399,7 +402,7 @@ check_mount_and_boot() {
         if mountpoint -q "$MOUNT/boot"; then
             ok "Boot mount OK: $MOUNT/boot"
         elif [ "$DRY_RUN" = 1 ]; then
-            err "WARN: $MOUNT/boot is not a mountpoint (dry-run, continuing)"
+            warn "$MOUNT/boot is not a mountpoint (dry-run, continuing)"
         else
             err "UEFI detected but $MOUNT/boot is not mounted. Mount the ESP (vfat) at $MOUNT/boot first."
             exit 1
@@ -407,7 +410,7 @@ check_mount_and_boot() {
         fstype=$(findmnt -n -o FSTYPE -T "$MOUNT/boot" 2>/dev/null || true)
         if [ -n "$fstype" ] && [ "$fstype" != vfat ]; then
             if [ "$DRY_RUN" = 1 ]; then
-                err "WARN: $MOUNT/boot is $fstype, expected vfat (dry-run, continuing)"
+                warn "$MOUNT/boot is $fstype, expected vfat (dry-run, continuing)"
             else
                 err "$MOUNT/boot is $fstype, expected vfat (ESP)."
                 exit 1
@@ -487,11 +490,8 @@ continue_desktop_in_chroot() {
     fi
     # Prime the sudo timestamp with the password from the prompt (stdin
     # only, never on disk or argv) and refresh it during the long install.
-    prime_sudo || err "WARN: could not prime sudo; the desktop setup may fail"
-    ( while true; do
-        sleep 240
-        printf '%s\n' "$USERPASS" | arch-chroot "$MOUNT" su - "$TARGET_USER" -c 'sudo -S true' >/dev/null 2>&1
-      done ) &
+    prime_sudo || warn "could not prime sudo; the desktop setup may fail"
+    ( while true; do sleep 240; prime_sudo; done ) &
     local refresh_pid=$!
     arch-chroot "$MOUNT" su - "$TARGET_USER" -c 'cd "$HOME/arch-config-setup" && bash setup.sh --desktop'
     kill "$refresh_pid" 2>/dev/null || true
@@ -549,14 +549,12 @@ execute_install() {
             src=$(findmnt -n -o SOURCE "$MOUNT" 2>/dev/null || true)
             pk=$(lsblk -no PKNAME "$src" 2>/dev/null | head -n 1 || true)
             disk="/dev/$pk"
-            if [ "$DRY_RUN" = 1 ]; then
-                printf '[dry-run] arch-chroot %q grub-install --target=i386-pc %q\n' "$MOUNT" "${disk:-/dev/DISK}"
-            elif [ -n "$pk" ] && [ -b "$disk" ]; then
-                arch-chroot "$MOUNT" grub-install --target=i386-pc "$disk"
-            else
+            if [ "$DRY_RUN" != 1 ] && { [ -z "$pk" ] || [ ! -b "$disk" ]; }; then
                 err "Could not determine BIOS boot disk from $MOUNT (source: ${src:-unknown})"
                 exit 1
             fi
+            if [ -z "$pk" ]; then disk=/dev/DISK; fi
+            run_chroot grub-install --target=i386-pc "$disk"
         fi
         if [ "$USE_OSPROBER" = 1 ]; then
             info "Enabling os-prober for dual boot..."
