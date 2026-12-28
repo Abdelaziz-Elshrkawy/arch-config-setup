@@ -1,0 +1,9 @@
+{
+  "custom/theme": {
+    "exec": "theme-toggle",
+    "on-click": "theme-toggle toggle",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}",
+  }
+}

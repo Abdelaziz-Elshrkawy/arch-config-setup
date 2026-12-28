@@ -1,0 +1,7 @@
+{
+  "custom/tools": {
+    "format": "󰀻",
+    "tooltip": "Tools menu",
+    "on-click": "wofi --show run",
+  }
+}

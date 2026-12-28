@@ -1,0 +1,8 @@
+{
+  "custom/caffeine": {
+    "exec": "caffeine",
+    "on-click": "caffeine toggle",
+    "interval": 2,
+    "return-type": "json",
+  }
+}

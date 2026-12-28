@@ -1,0 +1,9 @@
+#!/bin/bash
+read -r _ total_kb _ < <(grep '^MemTotal:' /proc/meminfo)
+read -r _ avail_kb _ < <(grep '^MemAvailable:' /proc/meminfo)
+used_kb=$((total_kb - avail_kb))
+total_gb=$(awk "BEGIN{printf \"%.1f\", $total_kb/1048576}")
+used_gb=$(awk "BEGIN{printf \"%.1f\", $used_kb/1048576}")
+pct=$(awk "BEGIN{printf \"%d\", $used_kb*100/$total_kb}")
+avail_gb=$(awk "BEGIN{printf \"%.1f\", $avail_kb/1048576}")
+printf '{"text":"󰍛 %s/%sGB(%s%%)","tooltip":"Used: %s GB\\nTotal: %s GB\\nAvailable: %s GB"}\n' "$used_gb" "$total_gb" "$pct" "$used_gb" "$total_gb" "$avail_gb"

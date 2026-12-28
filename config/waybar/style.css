@@ -60,7 +60,7 @@ module {
 }
 
 #clock,
-#battery,
+#custom-battery,
 #cpu,
 #memory,
 #network,
@@ -92,15 +92,15 @@ module {
   color: #9ece6a;
 }
 
-#battery.charging {
+#custom-battery.charging {
   color: #9ece6a;
 }
 
-#battery.warning:not(.charging) {
+#custom-battery.warning:not(.charging) {
   color: #e0af68;
 }
 
-#battery.critical:not(.charging) {
+#custom-battery.critical:not(.charging) {
   color: #f7768e;
   animation: blink 0.8s infinite;
 }

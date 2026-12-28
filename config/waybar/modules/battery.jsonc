@@ -1,0 +1,9 @@
+{
+  "custom/battery": {
+    "exec": "/home/abdelaziz/.local/bin/battery-waybar",
+    "interval": 2,
+    "return-type": "json",
+    "tooltip": true,
+    "on-click": "/home/abdelaziz/scripts/power.sh",
+  }
+}

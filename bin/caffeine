@@ -1,0 +1,24 @@
+#!/bin/bash
+PIDFILE="/tmp/opencode/caffeine.pid"
+is_active() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+case "$1" in
+  toggle)
+    if is_active; then
+      kill "$(cat "$PIDFILE")" 2>/dev/null
+      rm -f "$PIDFILE"
+      notify-send "Caffeine" "Disabled - sleep allowed" 2>/dev/null
+    else
+      systemd-inhibit --what=sleep:idle --why="caffeine" --mode=block sleep infinity >/dev/null 2>&1 &
+      echo $! > "$PIDFILE"
+      notify-send "Caffeine" "Enabled - sleep blocked" 2>/dev/null
+    fi
+    ;;
+  *)
+    if is_active; then
+      echo '{"text":"☕","tooltip":"Caffeine ON (sleep blocked)","class":"active"}'
+    else
+      echo '{"text":"💤","tooltip":"Caffeine OFF (sleep allowed)","class":"inactive"}'
+    fi
+    ;;
+esac

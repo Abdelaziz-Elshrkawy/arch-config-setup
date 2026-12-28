@@ -1,0 +1,26 @@
+{
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 {volume}%",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"],
+    },
+    "target": "sink",
+    "scroll-step": 5.0,
+    "on-click": "swayosd-client --output-volume mute-toggle",
+    "on-click-right": "pavucontrol",
+    "on-scroll-up": "swayosd-client --output-volume raise",
+    "on-scroll-down": "swayosd-client --output-volume lower",
+  },
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": "󰍬 {volume}%",
+    "format-source-muted": "󰍭 {volume}%",
+    "target": "source",
+    "scroll-step": 5.0,
+    "on-click": "swayosd-client --input-volume mute-toggle",
+    "on-click-right": "pavucontrol",
+    "on-scroll-up": "swayosd-client --input-volume raise",
+    "on-scroll-down": "swayosd-client --input-volume lower",
+  }
+}

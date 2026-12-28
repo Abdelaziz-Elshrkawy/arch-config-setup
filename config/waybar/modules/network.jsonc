@@ -1,0 +1,9 @@
+{
+  "network": {
+    "format-wifi": "󰤨 {essid}",
+    "format-ethernet": "󰈀 {ifname}",
+    "format-disconnected": "󰤭 off",
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "hyprctl dispatch 'hl.dsp.exec_cmd(\"kitty -e nmtui\", { float = true, size = {800, 1050}, center = true })'",
+  }
+}

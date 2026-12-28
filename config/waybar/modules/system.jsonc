@@ -1,0 +1,29 @@
+{
+  "cpu": {
+    "format": "󰻠 {usage}%",
+    "interval": 5,
+    "tooltip": true,
+  },
+  "memory": {
+    "format": "󰍛 {percentage}%",
+    "interval": 5,
+  },
+  "custom/memory": {
+    "exec": "waybar-memory",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}",
+  },
+  "group/system": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "custom/memory", "temperature"],
+  },
+  "temperature": {
+    "thermal-zone": 9,
+    "format": "  󰔏 {temperatureC}°C",
+    "interval": 5,
+    "critical-threshold": 80,
+    "format-critical": "  󰸁 {temperatureC}°C",
+    "tooltip": true,
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "󰣆",
+    "workspace-taskbar": {
+      "enable": true,
+      "update-active-window": true,
+      "format": "{icon}",
+      "icon-size": 14,
+      "icon-theme": "Papirus",
+    },
+    "on-click": "activate",
+    "on-scroll-up": "/home/abdelaziz/.local/bin/workspace-scroll next",
+    "on-scroll-down": "/home/abdelaziz/.local/bin/workspace-scroll prev",
+    "all-outputs": true,
+    "active-only": false,
+    "sort-by-number": true,
+  },
+  "hyprland/window": {
+    "format": "  {title}",
+    "max-length": 40,
+    "separate-outputs": true,
+  }
+}

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Waybar battery as one custom module: charge mode comes from the kernel
+# `charge_types` (ideapad-laptop; bracketed token = active mode). Prefixes
+# left to right: leaf (U+F06C, Long_Life/conservation), spark (U+F0E7
+# fa-flash bolt, charger plugged), fast flash (U+F0241 md-flash, Fast/rapid
+# charge), then battery icon + capacity%. The battery icon alone is green
+# (#9ece6a) when capacity > 20% and mode is not Long_Life.
+# Classes mirror the built-in battery module: charging / warning / critical.
+PWR=${BAT_SYS:-/sys/class/power_supply}
+bat=""
+for d in "$PWR"/BAT*; do [ -e "$d/capacity" ] && bat=$d && break; done
+[ -n "$bat" ] || { printf '{"text":""}\n'; exit 0; }
+
+cap=$(cat "$bat/capacity" 2>/dev/null || echo 0)
+status=$(cat "$bat/status" 2>/dev/null || echo Unknown)
+icons=(󰂎 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂁 󰂂 󰁹)
+idx=$((cap * 10 / 100)); [ "$idx" -gt 10 ] && idx=10
+
+cmode=$(sed -n 's/.*\[\([^]]*\)\].*/\1/p' "$bat/charge_types" 2>/dev/null)
+leaf=""; fast=""; prot="Standard (charge up to 100%)"
+case "$cmode" in
+  Long_Life) leaf=$'<span color="#9ece6a">\uf06c</span> '; prot="Long_Life (conservation, charge capped ~55-60%)" ;;
+  Fast)      prot="Fast (rapid charge)" ;;
+esac
+
+# Plugged = any mains supply online (status alone misses "Not charging"
+# while plugged); Charging/Full also imply plugged.
+plugged=0
+for d in "$PWR"/*; do
+  [ -f "$d/online" ] && [ "$(cat "$d/online" 2>/dev/null)" = 1 ] && plugged=1 && break
+done
+case "$status" in Charging|Full) plugged=1;; esac
+spark=""
+[ "$plugged" = 1 ] && spark=$'<span color="#e0af68">\uf0e7</span> '
+[ "$cmode" = "Fast" ] && fast=$'<span color="#7dcfff">\U000f0241</span> '
+
+classes=()
+case "$status" in
+  Full)     bicon=${icons[10]}; suffix="full" ;;
+  Charging) bicon="󰂄"; suffix="${cap}%"; classes+=(charging) ;;
+  *)        bicon=${icons[$idx]}; suffix="${cap}%" ;;
+esac
+good=0
+[ "$cap" -gt 20 ] && [ "$cmode" != "Long_Life" ] && { good=1; bicon=$(printf '<span color="#9ece6a">%s</span>' "$bicon"); }
+text="${leaf}${spark}${fast}${bicon} ${suffix}"
+if [ "$status" != "Charging" ]; then
+  if [ "$cap" -le 15 ]; then classes+=(critical);
+  elif [ "$cap" -le 30 ] && [ "$good" = 0 ]; then classes+=(warning); fi
+fi
+
+mins=""
+[ "$status" = "Charging" ] && mins=$(cat "$bat/time_to_full_now" 2>/dev/null)
+[ "$status" = "Discharging" ] && mins=$(cat "$bat/time_to_empty_now" 2>/dev/null)
+when=""
+[[ $mins =~ ^[0-9]+$ && $mins -gt 0 ]] && when=$(printf ' · %d:%02d left' $((mins / 60)) $((mins % 60)))
+
+tip=$(printf '%s%% · %s%s\nCharge mode: %s' "$cap" "$status" "$when" "$prot")
+jq -cn --arg text "$text" --arg tip "$tip" --arg cls "${classes[*]}" \
+  '{text: $text, tooltip: $tip, class: ($cls | split(" ") | map(select(length > 0)))}'

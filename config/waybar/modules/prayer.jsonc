@@ -1,0 +1,8 @@
+{
+  "custom/prayer": {
+    "exec": "/home/abdelaziz/.local/bin/prayer-waybar",
+    "interval": 60,
+    "return-type": "json",
+    "on-click": "notify-send -a go-pray -t 15000 'Prayer times' \"$(go-pray calendar --format json | jq -r '.prayers[] | \"\\(.name): \\(.time[0:5])\"')\"",
+  }
+}
